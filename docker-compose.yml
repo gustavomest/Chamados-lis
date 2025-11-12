@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  # Serviço 1: PHP-FPM (Nossa aplicação)
+  app:
+    build:
+      context: .
+      dockerfile: ./docker/Dockerfile
+    container_name: chamado_app
+    working_dir: /var/www/html
+    volumes:
+      # Monta o código do projeto de fora para dentro do container
+      - ./:/var/www/html
+    networks:
+      - chamado-net
+
+  # Serviço 2: Nginx (Servidor Web)
+  web:
+    image: nginx:alpine
+    container_name: chamado_web
+    ports:
+      # Expõe a porta 8000 no seu PC, ligada à porta 80 do container
+      - "8000:80"
+    volumes:
+      # Monta o código também, para o Nginx ver os arquivos
+      - ./:/var/www/html
+      # Monta nosso arquivo de configuração do Nginx
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - chamado-net
+    depends_on:
+      - app
+
+# Rede interna que os containers usarão para se comunicar
+networks:
+  chamado-net:
+    driver: bridge
